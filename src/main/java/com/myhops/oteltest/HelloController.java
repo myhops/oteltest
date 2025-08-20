@@ -92,7 +92,7 @@ public class HelloController {
     @WithSpan
     public String downstream() {
         downstreamRequestCounter.add(1L);
-        logger.info("downstream called")
+        logger.info("downstream called");
         return "hello from down under";
     }
 
