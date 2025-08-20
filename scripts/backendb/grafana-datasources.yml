@@ -7,7 +7,16 @@ datasources:
     access: proxy
     url: http://loki:3100
     isDefault: true
-    
+    uid: loki
+    jsonData:
+      # This section creates a link from logs to traces
+      derivedFields:
+        - datasourceUid: 'jaeger' # Use the UID of the Jaeger datasource defined below
+          matcherRegex: 'trace_id=(\w+)'
+          name: 'TraceID'
+          url: '$${__value.raw}'
+        
+
   - name: Prometheus
     type: prometheus
     access: proxy
@@ -19,3 +28,17 @@ datasources:
     access: proxy
     url: http://jaeger:16686
     isDefault: false
+    uid: 'jaeger' # A unique ID for other datasources to reference
+
+    jsonData:
+      tracesToLogs:
+        # Field with an internal link pointing to a logs data source in Grafana.
+        # datasourceUid value must match the uid value of the logs data source.
+        datasourceUid: 'loki'
+        spanStartTimeShift: '1h'
+        spanEndTimeShift: '-1h'
+        # tags: ['job', 'instance', 'pod', 'namespace']
+        filterByTraceID: true
+        filterBySpanID: true
+        customQuery: false
+        query: 'method="$${__span.tags.method}"'
