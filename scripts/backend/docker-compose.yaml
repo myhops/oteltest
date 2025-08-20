@@ -1,0 +1,40 @@
+name: otel-backend
+
+services:
+  otelcol:
+    image: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:0.132.0
+    command: "--config file:/conf/config.yaml"
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    depends_on:
+      - jaeger
+      - prometheus
+    volumes:
+      - type: bind
+        source: ./otelcol-config.yaml
+        target: /conf/config.yaml
+    
+  jaeger:
+    image: cr.jaegertracing.io/jaegertracing/jaeger:2.9.0
+    ports:
+      - "16686:16686"
+      # - "4317"
+      # - "4318"
+
+  prometheus:
+    image: prom/prometheus
+    command: "--web.enable-otlp-receiver"
+    # ports:
+    #   - "9090:9090"
+
+    volumes:
+      - type: bind
+        source: ./prometheus-config.yml
+        target: /prometheus/prometheus.yml
+
+  victoria:
+    image: docker.io/victoriametrics/victoria-logs:v1.28.0
+    # command: 
+    ports:
+      - "9428:9428"
